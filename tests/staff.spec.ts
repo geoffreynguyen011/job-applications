@@ -19,7 +19,10 @@ test.describe("recruiter", () => {
   test("can open an applicants page for their own company", async ({ page }) => {
     await page.goto("/review");
     await page.getByRole("link", { name: "View applications" }).first().click();
-    await expect(page.getByText(/Applicants \(\d+\)/)).toBeVisible();
+    // await expect(page.getByText(/Applicants \(\d+\)/)).toBeVisible();
+    await expect(
+        page.getByRole("heading", { name: /Applicants \(\d+\)/ })
+    ).toBeVisible();
   });
 });
 

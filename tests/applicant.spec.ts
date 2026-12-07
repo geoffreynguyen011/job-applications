@@ -40,10 +40,11 @@ test.describe("overview", () => {
 
   test("interview Accept needs a second click to confirm", async ({ page }) => {
     await page.goto("/dashboard");
-    const invite = page.locator("li", { hasText: "Interview invitations" }).or(page.locator("section", { hasText: "Interview invitations" }));
+    const invite = page.locator("section", {
+        has: page.getByRole("heading", { name: "Interview invitations" }),
+    });
     await invite.getByRole("button", { name: "Accept" }).first().click();
     await expect(invite.getByRole("button", { name: "Confirm?" })).toBeVisible();
-    // Cancel without confirming so the seed data stays intact
     await invite.getByRole("button", { name: "Cancel" }).click();
     await expect(invite.getByRole("button", { name: "Accept" }).first()).toBeVisible();
   });
@@ -62,7 +63,7 @@ test.describe("settings", () => {
   test("changing an email without the password fails", async ({ page }) => {
     await page.goto("/settings");
     await page.getByRole("button", { name: "Edit account" }).click();
-    await page.getByLabel("Email").fill("someone.else@example.com");
+    await page.getByLabel("Email", { exact: true }).fill("someone.else@example.com");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText(/current password to change your email/i)).toBeVisible();
   });

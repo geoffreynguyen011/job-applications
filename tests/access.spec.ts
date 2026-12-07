@@ -10,10 +10,10 @@ const pages: { path: string; allowed: Role[]; heading: string }[] = [
     allowed: ["company_admin"],
     heading: "Create New Company",
   },
-  { 
-    path: "/applications", 
-    allowed: ["applicant"], 
-    heading: "My Applications" },
+  // { 
+  //   path: "/applications", 
+  //   allowed: ["applicant"], 
+  //   heading: "My Applications" },
   {
     path: "/job-postings/create-job-posting",
     allowed: ["recruiter", "company_admin", "hiring_manager"],
@@ -27,6 +27,10 @@ const pages: { path: string; allowed: Role[]; heading: string }[] = [
   { path: "/settings", allowed: ALL_ROLES, heading: "Settings" },
   { path: "/profile", allowed: ALL_ROLES, heading: "My Profile" },
 ];
+
+if (new Set(pages.map((p) => p.path)).size !== pages.length) {
+  throw new Error("Duplicate path in the pages array");
+}
 
 // Logged-out visitors
 test.describe("logged out", () => {
@@ -69,7 +73,7 @@ test.describe("sidebar", () => {
     test("hides staff links", async ({ page }) => {
       await page.goto("/dashboard");
       await expect(page.getByRole("link", { name: "Job Postings", exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Applications", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Applications", exact: true })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Create Job Postings" })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
     });

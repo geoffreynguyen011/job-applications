@@ -90,7 +90,7 @@ export function AccountForm({ first, last, email }: { first: string; last: strin
               <span className="font-normal text-gray-400">(only needed to change your email)</span>
             </label>
             <input id="account_current_password" name="current_password" type="password"
-              autoComplete="current-password" className={input} />
+              autoComplete="new-password" className={input} />
           </div>
         )}
       </Section>
