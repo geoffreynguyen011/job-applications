@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
 import { fetchApplications, PAGE_SIZE } from "@/app/lib/data";
 import { requireRole } from "@/app/lib/auth";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { VIEW_APPLICATIONS } from "@/app/lib/roles";
 
@@ -72,7 +72,7 @@ export default async function ApplicationsPage({
         {isApplicant ? "My Applications" : "Applications"}
       </h1>
       {interviews.length > 0 && (
-        <section className="mb-6 rounded-lg border bg-white p-6 shadow-sm">
+        <section className="mb-6 card p-6">
           <h2 className="mb-3 text-lg font-semibold">Upcoming interviews</h2>
           <ul className="space-y-3 text-sm">
             {interviews.map((i, n) => (

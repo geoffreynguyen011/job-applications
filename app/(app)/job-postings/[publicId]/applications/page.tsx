@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { requireRole, canManageCompany } from "@/app/lib/auth";
 import { REVIEW_APPLICATIONS } from "@/app/lib/roles";
@@ -98,7 +98,7 @@ export default async function JobApplicationsPage({
       </Link>
 
       {/* Job details */}
-      <div className="mt-4 rounded-lg border bg-white p-6 shadow-sm">
+      <div className="mt-4 card p-6">
         <p className="text-sm font-medium text-gray-500">{job.company_name}</p>
         <h1 className="mt-1 text-2xl font-bold">{job.job_title}</h1>
 
@@ -122,7 +122,7 @@ export default async function JobApplicationsPage({
 
       <div className="space-y-4">
         {applicants.map((a) => (
-          <div key={a.id} className="rounded-lg border bg-white p-6 shadow-sm">
+          <div key={a.id} className="card p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-lg font-semibold">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { Stat, Card } from "./ui";
 
@@ -7,10 +7,10 @@ export default async function AdminOverview() {
   const [totalsRows] = await pool.query<RowDataPacket[]>(
     `SELECT
        (SELECT COUNT(*) FROM users) AS users,
-       (SELECT COUNT(*) FROM users WHERE date_created >= NOW() - INTERVAL 7 DAY) AS new_users,
+       (SELECT COUNT(*) FROM users WHERE date_created >= NOW() - INTERVAL '7 days') AS new_users,
        (SELECT COUNT(*) FROM company) AS companies,
        (SELECT COUNT(*) FROM job_postings
-        WHERE date_closed IS NULL OR date_closed >= CURDATE()) AS open_postings,
+        WHERE date_closed IS NULL OR date_closed >= CURRENT_DATE) AS open_postings,
        (SELECT COUNT(*) FROM submitted_applications) AS applications,
        (SELECT COUNT(*) FROM interviews
         WHERE status = 'scheduled' AND scheduled_at >= NOW()) AS interviews`

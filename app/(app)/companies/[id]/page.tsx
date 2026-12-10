@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { requireRole } from "@/app/lib/auth";
 import { VIEW_COMPANIES } from "@/app/lib/roles";
@@ -44,7 +44,7 @@ export default async function CompanySummaryPage({
 
   const [postings] = await pool.query<RowDataPacket[]>(
     `SELECT jp.public_id, jp.job_title, jp.location, jp.date_posted, jp.date_closed,
-            (jp.date_closed IS NULL OR jp.date_closed >= CURDATE()) AS is_open,
+            (jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE) AS is_open,
             (SELECT COUNT(*) FROM submitted_applications sa
              WHERE sa.job_description_id = jp.id) AS applicant_count
      FROM job_postings jp
@@ -63,7 +63,7 @@ export default async function CompanySummaryPage({
   ];
 
   const people = (title: string, rows: RowDataPacket[], empty: string) => (
-    <section className="rounded-lg border bg-white p-6 shadow-sm">
+    <section className="card p-6">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-gray-500">{empty}</p>
@@ -91,7 +91,7 @@ export default async function CompanySummaryPage({
         ← Back to companies
       </Link>
 
-      <div className="rounded-lg border bg-white p-6 shadow-sm">
+      <div className="card p-6">
         <h1 className="text-2xl font-bold">{company.name}</h1>
         {company.employee_count && (
           <p className="mt-1 text-sm text-gray-500">{company.employee_count} employees</p>

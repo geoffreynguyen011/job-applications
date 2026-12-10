@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pool } from "@/app/lib/db";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { buildTitleFilter } from "@/app/lib/job-search";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/lib/auth";
@@ -99,7 +99,7 @@ export default async function JobPostingsPage({
       jp.id, jp.public_id, c.name AS company_name, jp.job_title,
       jp.availability, jp.job_length, jp.location, jp.currency,
       jp.minimum_pay, jp.maximum_pay, jp.date_posted, jp.date_closed,
-      (jp.date_closed IS NULL OR jp.date_closed >= CURDATE()) AS is_open,
+      (jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE) AS is_open,
       sa.application_status AS my_status,
       sa.date_applied AS my_date_applied
     FROM job_postings jp

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { getCurrentUser } from "@/app/lib/auth";
 import ApplyForm from "./apply-form";
@@ -81,7 +81,7 @@ export default async function JobPostingDetailPage({
         ← Back to job postings
       </Link>
 
-      <div className="mt-4 rounded-lg border bg-white p-6 shadow-sm">
+      <div className="mt-4 card p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             {p.my_status && (

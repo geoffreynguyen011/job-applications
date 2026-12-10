@@ -1,6 +1,6 @@
 "use server";
 
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { redirect } from "next/navigation";
 import { pool } from "@/app/lib/db";
 import { requireRole } from "@/app/lib/auth";
@@ -21,7 +21,7 @@ export async function applyToJob(
 
 const [rows] = await pool.query<RowDataPacket[]>(
   `SELECT id,
-          (date_closed IS NULL OR date_closed >= CURDATE()) AS is_open
+          (date_closed IS NULL OR date_closed >= CURRENT_DATE) AS is_open
    FROM job_postings WHERE public_id = ?`,
   [publicId]
 );
@@ -36,7 +36,7 @@ if (!Number(posting.is_open)) {
     await pool.query(
       `INSERT INTO submitted_applications
          (applicant_id, job_description_id, application_status, date_applied)
-       VALUES (?, ?, 'in_consideration', CURDATE())`,
+       VALUES (?, ?, 'in_consideration', CURRENT_DATE)`,
       [user.id, posting.id]
     );
   } catch (err: any) {

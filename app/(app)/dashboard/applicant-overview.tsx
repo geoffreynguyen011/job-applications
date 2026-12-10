@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { Stat, Card, fmtDateTime } from "./ui";
 import { respondToInterview, dismissNotice } from "./actions";
@@ -17,7 +17,7 @@ export default async function ApplicantOverview({ userId }: { userId: number }) 
   const [apps] = await pool.query<RowDataPacket[]>(
     `SELECT jp.public_id, jp.job_title, c.name AS company_name,
        sa.application_status, sa.date_applied, sa.dismissed_notice,
-       (jp.date_closed IS NULL OR jp.date_closed >= CURDATE()) AS is_open
+       (jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE) AS is_open
      FROM submitted_applications sa
      JOIN job_postings jp ON jp.id = sa.job_description_id
      JOIN company c ON c.id = jp.company_id
@@ -44,7 +44,7 @@ export default async function ApplicantOverview({ userId }: { userId: number }) 
      LEFT JOIN submitted_applications sa
        ON sa.job_description_id = jp.id AND sa.applicant_id = ?
      WHERE sa.applicant_id IS NULL
-       AND (jp.date_closed IS NULL OR jp.date_closed >= CURDATE())
+       AND (jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE)
      ORDER BY jp.date_posted DESC
      LIMIT 5`,
     [userId]

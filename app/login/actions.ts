@@ -1,7 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { redirect } from "next/navigation";
 import { pool } from "@/app/lib/db";
 import { createSession, deleteSession } from "@/app/lib/session";

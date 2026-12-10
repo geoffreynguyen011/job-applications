@@ -14,7 +14,7 @@ export function Card({
   title, isEmpty, emptyText, children,
 }: { title: string; isEmpty?: boolean; emptyText?: string; children?: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-white p-6 shadow-sm">
+    <section className="card p-6">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
       {isEmpty ? <p className="text-sm text-gray-500">{emptyText ?? "Nothing here."}</p> : children}
     </section>

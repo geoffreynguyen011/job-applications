@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { requireRole } from "@/app/lib/auth";
 import { VIEW_COMPANIES } from "@/app/lib/roles";

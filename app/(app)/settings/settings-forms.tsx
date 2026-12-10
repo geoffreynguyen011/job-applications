@@ -15,7 +15,7 @@ function Section({
   footer?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border bg-white p-6 shadow-sm">
+    <section className="card p-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="mb-4 text-sm text-gray-500">{description}</p>
       {state.error && <p className="mb-3 rounded bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}

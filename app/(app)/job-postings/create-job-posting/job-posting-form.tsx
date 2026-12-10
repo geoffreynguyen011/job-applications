@@ -29,7 +29,7 @@ export default function CreateJobPostingPage() {
       <h1 className="mb-6 text-2xl font-bold">Create Job Posting</h1>
       <form
         action={formAction}
-        className="space-y-5 rounded-lg border bg-white p-6 shadow-sm"
+        className="space-y-5 card p-6"
       >
         {state.error && (
           <p className="rounded bg-red-50 p-3 text-sm text-red-700">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { getUserCompanyId } from "@/app/lib/auth";
 import { Stat, Card, fmtDateTime } from "./ui";
@@ -26,7 +26,7 @@ export default async function StaffOverview({ user }: { user: { id: number; role
   const [statRows] = await pool.query<RowDataPacket[]>(
     `SELECT
        COUNT(DISTINCT jp.id) AS postings,
-       COUNT(DISTINCT CASE WHEN jp.date_closed IS NULL OR jp.date_closed >= CURDATE()
+       COUNT(DISTINCT CASE WHEN jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE
                            THEN jp.id END) AS open_postings,
        COUNT(sa.applicant_id) AS applications,
        SUM(sa.application_status = 'in_consideration') AS in_consideration,
@@ -68,7 +68,7 @@ export default async function StaffOverview({ user }: { user: { id: number; role
              WHERE sa.job_description_id = jp.id) AS applicant_count
      FROM job_postings jp
      WHERE ${SCOPE}
-       AND jp.date_closed BETWEEN CURDATE() AND CURDATE() + INTERVAL 7 DAY
+       AND jp.date_closed BETWEEN CURRENT_DATE AND CURRENT_DATE + 7
      ORDER BY jp.date_closed`,
     p
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { getSession } from "@/app/lib/session";
 import type { Role } from "@/app/lib/roles";

@@ -1,5 +1,5 @@
 import "server-only";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 
 export const PAGE_SIZE = 10;

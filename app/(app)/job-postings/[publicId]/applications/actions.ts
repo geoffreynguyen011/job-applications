@@ -1,6 +1,6 @@
 "use server";
 
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { revalidatePath } from "next/cache";
 import { pool } from "@/app/lib/db";
 import { requireRole, canManageCompany } from "@/app/lib/auth";

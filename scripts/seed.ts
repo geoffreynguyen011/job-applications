@@ -1,8 +1,5 @@
-import mysql from "mysql2/promise";
-import type { RowDataPacket } from "mysql2";
+import { makeDb, type RowDataPacket } from "../app/lib/db";
 import bcrypt from "bcryptjs";
-import fs from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
 import dotenv from "dotenv";
 
@@ -55,40 +52,39 @@ const CURRENCIES = ["USD", "USD", "GBP", "EUR", "CAD"];
 const STATUSES = ["in_consideration", "in_consideration", "accepted", "declined"] as const;
 
 async function main() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    ssl: { ca: fs.readFileSync(path.join(process.cwd(), "ca.pem")) },
-  });
+  // const connection = await mysql.createConnection({
+  //   host: process.env.DB_HOST,
+  //   port: Number(process.env.DB_PORT),
+  //   user: process.env.DB_USER,
+  //   password: process.env.DB_PASSWORD,
+  //   database: process.env.DB_NAME,
+  //   ssl: { ca: fs.readFileSync(path.join(process.cwd(), "ca.pem")) },
+  // });
+  const connection = makeDb();
 
   console.log("Seeding database...");
 
   // ---------- Drop everything (checks off so leftover tables can't block it) ----------
-  await connection.query("SET FOREIGN_KEY_CHECKS = 0");
   for (const t of [
     "education", "work_experience", "profile_pictures", "interviews",
     "jobs_applied", "submitted_applications", "applications", "job_postings",
     "company_members", "company_admins", "company_admin_requests",
     "applicants", "company", "users",
   ]) {
-    await connection.query(`DROP TABLE IF EXISTS ${t}`);
+    await connection.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
   }
-  await connection.query("SET FOREIGN_KEY_CHECKS = 1");
 
   // ---------- Create tables (parents before children) ----------
   await connection.query(`
     CREATE TABLE users (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       first_name VARCHAR(100) NOT NULL,
       last_name VARCHAR(100) NOT NULL,
       email VARCHAR(150) NOT NULL UNIQUE,
       password VARCHAR(255) NOT NULL,
       summary TEXT NULL,
-      user_sub_group ENUM('admin', 'company_admin', 'recruiter', 'hiring_manager', 'applicant')
-        NOT NULL DEFAULT 'applicant',
+      user_sub_group TEXT NOT NULL DEFAULT 'applicant'
+        CHECK (user_sub_group IN ('admin','company_admin','recruiter','hiring_manager','applicant')),
       date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -107,7 +103,7 @@ async function main() {
 
   await connection.query(`
     CREATE TABLE company (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       name VARCHAR(150) NOT NULL UNIQUE,
       employee_count VARCHAR(100) NULL,
       description VARCHAR(500) NULL
@@ -135,8 +131,8 @@ async function main() {
 
   await connection.query(`
     CREATE TABLE job_postings (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      public_id CHAR(36) NOT NULL UNIQUE,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      public_id UUID NOT NULL UNIQUE,
       company_id INT NOT NULL,
       job_description TEXT NOT NULL,
       job_title VARCHAR(150) NOT NULL,
@@ -154,7 +150,7 @@ async function main() {
 
   await connection.query(`
     CREATE TABLE applications (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       company_id INT NOT NULL,
       job_posting INT NOT NULL,
       FOREIGN KEY (company_id) REFERENCES company(id) ON DELETE CASCADE,
@@ -166,10 +162,11 @@ async function main() {
     CREATE TABLE submitted_applications (
       applicant_id INT NOT NULL,
       job_description_id INT NOT NULL,
-      application_status ENUM('in_consideration', 'accepted', 'declined')
-        NOT NULL DEFAULT 'in_consideration',
+      application_status TEXT NOT NULL DEFAULT 'in_consideration'
+        CHECK (application_status IN ('in_consideration','accepted','declined')),
       date_applied DATE NOT NULL,
-      dismissed_notice ENUM('declined', 'closed') NULL,
+      dismissed_notice TEXT NULL
+        CHECK (dismissed_notice IN ('declined','closed')),
       PRIMARY KEY (applicant_id, job_description_id),
       FOREIGN KEY (applicant_id) REFERENCES applicants(user_id) ON DELETE CASCADE,
       FOREIGN KEY (job_description_id) REFERENCES job_postings(id) ON DELETE CASCADE
@@ -178,17 +175,20 @@ async function main() {
 
   await connection.query(`
     CREATE TABLE interviews (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       applicant_id INT NOT NULL,
       job_posting_id INT NOT NULL,
       scheduled_by INT NULL,
-      scheduled_at DATETIME NOT NULL,
+      scheduled_at TIMESTAMP NOT NULL,
       duration_minutes INT NOT NULL DEFAULT 30,
-      format ENUM('video', 'phone', 'onsite') NOT NULL DEFAULT 'video',
+      format TEXT NOT NULL DEFAULT 'video'
+        CHECK (format IN ('video','phone','onsite')),
       location VARCHAR(255) NULL,
       notes TEXT NULL,
-      status ENUM('scheduled', 'completed', 'cancelled') NOT NULL DEFAULT 'scheduled',
-      applicant_response ENUM('pending', 'accepted', 'declined') NOT NULL DEFAULT 'pending',
+      status TEXT NOT NULL DEFAULT 'scheduled'
+      CHECK (status IN ('scheduled','completed','cancelled')),
+      applicant_response TEXT NOT NULL DEFAULT 'pending'
+        CHECK (applicant_response IN ('pending','accepted','declined')),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (applicant_id, job_posting_id)
         REFERENCES submitted_applications(applicant_id, job_description_id)
@@ -201,15 +201,15 @@ async function main() {
     CREATE TABLE profile_pictures (
       user_id INT PRIMARY KEY,
       content_type VARCHAR(50) NOT NULL,
-      data MEDIUMBLOB NOT NULL,
-      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      data BYTEA NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
 
   await connection.query(`
     CREATE TABLE work_experience (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       user_id INT NOT NULL,
       job_title VARCHAR(150) NOT NULL,
       company_name VARCHAR(150) NOT NULL,
@@ -222,7 +222,7 @@ async function main() {
 
   await connection.query(`
     CREATE TABLE education (
-      id INT AUTO_INCREMENT PRIMARY KEY,
+      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       user_id INT NOT NULL,
       institution VARCHAR(150) NOT NULL,
       degree VARCHAR(100) NULL,

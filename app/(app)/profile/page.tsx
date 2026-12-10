@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@/app/lib/db";
 import { pool } from "@/app/lib/db";
 import { requireRole } from "@/app/lib/auth";
 import { VIEW_PROFILE, SUMMARY_ROLES, PROFILE_PICTURE_ROLES, ROLE_LABELS } from "@/app/lib/roles";
@@ -13,7 +13,7 @@ const monthYear = (d: Date | string) =>
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-white p-6 shadow-sm">
+    <section className="card p-6">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
       {children}
     </section>
@@ -60,7 +60,7 @@ export default async function ProfilePage() {
     );
     [postings] = await pool.query<RowDataPacket[]>(
       `SELECT public_id, job_title, location,
-              (date_closed IS NULL OR date_closed >= CURDATE()) AS is_open
+              (date_closed IS NULL OR date_closed >= CURRENT_DATE) AS is_open
        FROM job_postings WHERE company_id IN (?) ORDER BY date_posted DESC`,
       [ids]
     );

@@ -28,7 +28,7 @@ export async function dismissNotice(fd: FormData) {
   // Work out the current notice on the server; never trust the form for it
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT sa.application_status, jp.id AS job_id,
-            (jp.date_closed IS NULL OR jp.date_closed >= CURDATE()) AS is_open
+            (jp.date_closed IS NULL OR jp.date_closed >= CURRENT_DATE) AS is_open
      FROM submitted_applications sa
      JOIN job_postings jp ON jp.id = sa.job_description_id
      WHERE jp.public_id = ? AND sa.applicant_id = ?`,

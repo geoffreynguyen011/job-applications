@@ -39,10 +39,17 @@ export async function createCompany(
     );
 
     // The creator becomes this company's administrator
-    await conn.query(
-      "INSERT INTO company_admins (user_id, company_id) VALUES (?, ?)",
-      [userId, result.insertId]
+    // Maybe delete?
+    // await conn.query(
+    //   "INSERT INTO company_admins (user_id, company_id) VALUES (?, ?)",
+    //   [userId, result.insertId]
+    // );
+    const [rows]: any = await conn.query(
+      "INSERT INTO company (name, employee_count, description) VALUES (?, ?, ?) RETURNING id",
+      [values.name, values.employee_count || null, values.company_description || null]
     );
+    const companyId = rows[0].id;
+    // then use companyId where result.insertId was used
 
     await conn.commit();
   } catch (err: any) {
