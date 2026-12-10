@@ -54,7 +54,7 @@ export async function createCompany(
     await conn.commit();
   } catch (err: any) {
     await conn.rollback();
-    if (err.code === "ER_DUP_ENTRY") {
+    if (err.code === "23505") {
       return { error: "A company with that name already exists.", values };
     }
     console.error(err);

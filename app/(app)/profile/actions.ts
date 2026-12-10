@@ -46,7 +46,7 @@ export async function uploadPicture(_p: ProfileState, fd: FormData): Promise<Pro
 
   await pool.query(
     `INSERT INTO profile_pictures (user_id, content_type, data) VALUES (?, ?, ?)
-     ON DUPLICATE KEY UPDATE content_type = VALUES(content_type), data = VALUES(data)`,
+     ON CONFLICT (user_id) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data, updated_at = now()`,
     [user.id, type, buf]
   );
   revalidatePath("/profile");

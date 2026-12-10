@@ -78,7 +78,7 @@ export default async function ProfilePage() {
     summary = a[0]?.summary ?? null;
 
     const [pic] = await pool.query<RowDataPacket[]>(
-      "SELECT UNIX_TIMESTAMP(updated_at) AS v FROM profile_pictures WHERE user_id = ?", [me.id]
+      "SELECT FLOOR(EXTRACT(EPOCH FROM updated_at)) AS v FROM profile_pictures WHERE user_id = ?"
     );
     pictureVersion = pic[0] ? Number(pic[0].v) : null;
 

@@ -40,7 +40,7 @@ if (!Number(posting.is_open)) {
       [user.id, posting.id]
     );
   } catch (err: any) {
-    if (err.code === "ER_DUP_ENTRY") {
+    if (err.code === "23505") {
       return { error: "You've already applied to this job." };
     }
     console.error(err);

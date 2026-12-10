@@ -43,7 +43,7 @@ export async function updateAccount(_p: SettingsState, fd: FormData): Promise<Se
       [first, last, email, user.id]
     );
   } catch (err: any) {
-    if (err.code === "ER_DUP_ENTRY") return { error: "That email is already in use." };
+    if (err.code === "23505") return { error: "That email is already in use." };
     console.error(err);
     return { error: "Couldn't save your changes." };
   }
